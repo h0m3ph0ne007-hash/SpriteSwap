@@ -1,7 +1,10 @@
 const FAMILIES=["Jonesy","Adventure","Bush","Sonic","Tails","Shadow","8-Bit","Jackrabbit","Crown","Killswitch","Klombo","Mega Man","Overshield","X-Ray","Onigiri","Storm Scout","Blinky","Birthday","Crash Bandicoot","Pond","Morgana","Spooky Dash","Vampire","The Deer","Dumpster Dive","John Wick","Peely","Pacman"];
 const TIERS=["Base","Gold","Cheat Master","Loot Hacker","Bounty Hunter","Trick or Treat"];
 const NEW=["Spooky Dash","Vampire","The Deer","Dumpster Dive"];
-const CURRENT_SEASON="Chapter 7 Season 4";
+const CURRENT_SEASON="Fortnite Infinite Season 1";
+// Returning sprites are configured here only after their return and removal date are verified.
+const UNVAULTED={};
+function unvaultedBadge(name,tier){var item=UNVAULTED[name+"::"+(tier||"Base")];if(!item)return "";return '<span class="badge unvaulted-badge" title="Returned to the rotation">🔓 UNVAULTED'+(item.leaves?' · Leaves '+esc(item.leaves):"")+"</span>";}
 const SEASONS=["All seasons","This season","Coming soon"];
 const SEASON_3=[];
 const SEASON_4=["Jonesy","Adventure","Bush","Sonic","Tails","Shadow","8-Bit","Jackrabbit","Crown","Killswitch","Klombo","Mega Man","Overshield","X-Ray","Onigiri","Storm Scout","Blinky","Birthday","Crash Bandicoot","Pond","Morgana","Spooky Dash","Vampire","The Deer","Dumpster Dive"];
@@ -12,7 +15,7 @@ function slug(v){return String(v).toLowerCase().replace(/[^a-z0-9]+/g,"-").repla
 function assetSlug(v){return String(v).replace(/[^A-Za-z0-9]+/g,"");}
 function tierSlugs(t){return ({Gold:["Gold"],"Cheat Master":["CheatMaster","Cheat_Master"],"Loot Hacker":["LootHacker","Loot_Hacker"],"Bounty Hunter":["BountyHunter","Bounty_Hunter"],"Trick or Treat":["TrickOrTreat","Trick_or_Treat"]}[t]||[]);}
 function isTracked(n,t){return FAMILIES.includes(n)&&TIERS.includes(t);}
-function spriteSeason(name){if(SEASON_4.includes(name)||FAMILIES.includes(name))return "Chapter 7 Season 4";return "Unknown";}
+function spriteSeason(name){if(SEASON_4.includes(name)||FAMILIES.includes(name))return CURRENT_SEASON;return "Previous season";}
 function spriteRarity(name){return (["Crown","John Wick","Mega Man","Vini Jr."].includes(name)?"Legendary":["Batman","Sonic","Tails","Crash Bandicoot","Ironmouse"].includes(name)?"Epic":"Rare");}
 function variantAssetNames(name,tier){var aliases=ALIASES[name]||[assetSlug(name),slug(name).replace(/-/g,"_")],out=[];aliases.forEach(function(a){if(tier==="Base")out.push(a);else tierSlugs(tier).forEach(function(v){out.push(a+"_"+v);});});return Array.from(new Set(out));}
 function imageCandidates(name,tier){
@@ -67,7 +70,7 @@ function tradePosts(){try{return JSON.parse(localStorage.getItem("spriteswap-tra
 function saveTradePosts(a){localStorage.setItem("spriteswap-trade-posts",JSON.stringify(a));window.dispatchEvent(new Event("spriteswap-posts-changed"));}
 function tradeTime(t){var d=new Date(t||Date.now());return d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}
 function postSpriteOptions(){return FAMILIES.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+"</option>";}).join("");}
-function spriteCards(names,tier){var list=names||FAMILIES,t=tier||"Base";return list.map(function(n){return '<article class="card sprite-card tier-'+slug(t)+'" data-name="'+esc(n)+'" data-tier="'+esc(t)+'">'+image(n,t)+'<div class="card-body"><div class="card-meta"><span class="badge">'+esc(t)+'</span><span class="rarity '+slug(spriteRarity(n))+'">'+esc(spriteRarity(n))+'</span></div><h3>'+esc(n)+'</h3><p>'+esc(spriteSeason(n))+' · '+CURRENT_SEASON+'</p><div class="card-actions"><button class="mini-btn" data-collection="'+esc(n)+'::'+esc(t)+'::have">Have</button><button class="mini-btn" data-collection="'+esc(n)+'::'+esc(t)+'::need">Need</button><button class="mini-btn" data-collection="'+esc(n)+'::'+esc(t)+'::mastered">Mastered</button><button class="mini-btn" data-details="'+esc(n)+'::'+esc(t)+'">Details</button></div></div></article>';}).join("");}
+function spriteCards(names,tier){var list=names||FAMILIES,t=tier||"Base";return list.map(function(n){return '<article class="card sprite-card tier-'+slug(t)+'" data-name="'+esc(n)+'" data-tier="'+esc(t)+'">'+image(n,t)+'<div class="card-body"><div class="card-meta"><span class="badge">'+esc(t)+'</span><span class="rarity '+slug(spriteRarity(n))+'">'+esc(spriteRarity(n))+'</span>'+unvaultedBadge(n,t)+'</div><h3>'+esc(n)+'</h3><p>'+esc(spriteSeason(n))+' · '+CURRENT_SEASON+'</p><div class="card-actions"><button class="mini-btn" data-collection="'+esc(n)+'::'+esc(t)+'::have">Have</button><button class="mini-btn" data-collection="'+esc(n)+'::'+esc(t)+'::need">Need</button><button class="mini-btn" data-collection="'+esc(n)+'::'+esc(t)+'::mastered">Mastered</button><button class="mini-btn" data-details="'+esc(n)+'::'+esc(t)+'">Details</button></div></div></article>';}).join("");}
 function allVariantCards(names){
   var list=names||FAMILIES,html="";
   list.forEach(function(n){TIERS.forEach(function(t){if(isTracked(n,t))html+=spriteCards([n],t);});});
